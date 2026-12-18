@@ -1,7 +1,35 @@
 # UnitEval 🔬
 **Evaluador automático de pruebas unitarias Python con IA**
 
-Trabajo de grado — Aplicación web local que detecta, ejecuta y analiza pruebas unitarias usando Claude o GPT-4o.
+Aplicación web local que detecta, ejecuta y analiza pruebas unitarias con un modelo de lenguaje: Laguna, Claude o GPT-4o.
+
+| Dato | Detalle |
+|---|---|
+| Trabajo de grado | Desarrollo de una aplicación web local para la evaluación automática de efectividad de pruebas unitarias a través de inteligencia artificial generativa para la educación de los estudiantes de programación |
+| Autor | Juan David Valencia Montalvo |
+| Director | Carlos Andrés Delgado Saavedra |
+| Universidad y programa | Universidad del Valle, sede Tuluá. Ingeniería de Sistemas |
+| Año | 2026 |
+| Repositorios del trabajo | [C48-puntai](https://github.com/cardel-trabajos-de-grado/C48-puntai): código de UnitEval y proyecto de ejemplo |
+| Repositorio original | [juancursed/puntai](https://github.com/juancursed/puntai) |
+
+---
+
+## De qué trata
+
+Una cobertura de código alta no garantiza que las pruebas detecten fallos. El trabajo desarrolla una aplicación web local que evalúa pruebas unitarias y sirve de apoyo a estudiantes de programación en Python.
+
+UnitEval ejecuta las pruebas de un proyecto con pytest, mide la cobertura de líneas y ramas, y pide a un modelo de lenguaje un análisis de cada prueba con una nota de 1 a 5. La ejecución dice si una prueba falla. El modelo explica sus debilidades.
+
+---
+
+## Cómo funciona
+
+1. **Escáner.** Recorre el proyecto y extrae, con el árbol sintáctico (AST), las funciones `test_*` de los archivos `test_*.py` y `*_test.py`.
+2. **Ejecución.** Corre pytest con un límite de 120 segundos y recoge los resultados y la cobertura.
+3. **Código evaluado.** Localiza las funciones que ejercita cada prueba, incluso a través de fixtures y llamadas indirectas.
+4. **Análisis.** Envía al modelo ese código y la prueba. El modelo revisa cobertura, inestabilidad y adecuación, y cierra con una nota.
+5. **Reporte.** Muestra la nota, el resumen, los pasos y las recomendaciones, y guarda el reporte para consultarlo después.
 
 ---
 
@@ -9,14 +37,17 @@ Trabajo de grado — Aplicación web local que detecta, ejecuta y analiza prueba
 
 - Python 3.10+
 - pip
+- Una clave de API de Anthropic, de OpenAI o de un proveedor de Laguna (Poolside, NVIDIA NIM u OpenRouter)
 
 ---
 
 ## Instalación
 
+Los pasos de instalación y uso salen del código y no se volvieron a probar.
+
 ```bash
 # 1. Clona o descarga el proyecto
-cd uniteval
+cd C48-puntai
 
 # 2. (Opcional pero recomendado) Crea un entorno virtual
 python -m venv .venv
@@ -59,7 +90,7 @@ python -m pytest
 ```
 1. Escanear proyecto  →  Detecta archivos test_*.py con AST
 2. Ejecutar pruebas   →  Corre pytest, captura resultados y mide la cobertura (líneas y ramas)
-3. Evaluar con IA     →  Envía cada prueba a Claude/GPT-4o
+3. Evaluar con IA     →  Envía cada prueba al modelo elegido
 4. Ver análisis       →  Calidad, sugerencias, casos no cubiertos
 ```
 
@@ -89,7 +120,7 @@ Cuando corre en Vercel (variable `VERCEL` definida):
 ## Estructura del proyecto
 
 ```
-tg/
+C48-puntai/
 ├── main.py                    # Punto de entrada (python main.py)
 ├── pyproject.toml             # Metadatos y configuración de pytest
 ├── requirements.txt
@@ -134,19 +165,60 @@ tg/
 | POST | `/api/scan` | Escanea el proyecto en busca de pruebas |
 | POST | `/api/run` | Ejecuta pytest en el proyecto |
 | POST | `/api/analyze` | Analiza una prueba con IA |
+| GET | `/api/diagnostics` | Muestra datos del entorno de ejecución |
+| GET | `/api/diagnostics/run` | Ejecuta el diagnóstico de pytest |
+| GET | `/api/reports` | Lista los reportes guardados |
+| POST | `/api/reports` | Guarda un reporte |
+| GET | `/api/reports/{report_id}` | Obtiene un reporte |
 
 ---
 
 ## Modelos soportados
 
-- **Claude Sonnet 4** (Anthropic) — recomendado
+- **Claude Sonnet 4** (Anthropic), recomendado
 - **GPT-4o** (OpenAI)
+- **Laguna 2.1** (Poolside), a través de Poolside, NVIDIA NIM u OpenRouter, según la clave
+
+La evaluación del documento se hizo con Laguna.
+
+---
+
+## Resultados
+
+Estas cifras son del documento del trabajo.
+
+**Elección del modelo.** Entre cuatro modelos de acceso gratuito probados con 37 casos, Laguna S 2.1 obtuvo el mayor coeficiente Kappa (0,549). Después la aplicación pasó a Laguna XS 2.1.
+
+**Verificación de Laguna XS 2.1.** Se evaluaron 30 casos adicionales, tres veces cada uno:
+
+- Todas las pruebas sólidas recibieron 4 o 5, y todas las débiles, 3 o menos.
+- El modelo detectó entre 6 y 9 de las 12 pruebas que fallan.
+- La nota cambió entre corridas en 12 de los 30 casos.
+
+**Evaluación con 18 estudiantes.** La facilidad de uso obtuvo 4,80 sobre 5. En la medición técnica, aparte, falló 1 de 184 solicitudes (0,54 %).
+
+El autor concluye que la ejecución debe determinar si una prueba es válida, y que el modelo sirve para explicar los resultados y señalar debilidades.
+
+---
+
+## Limitaciones
+
+- La nota puede variar entre evaluaciones de una misma prueba.
+- Cuando la aplicación localiza el código evaluado, el modelo recibe ese código y la prueba, sin el resultado de pytest.
+- La evaluación con estudiantes usó una encuesta, sin grupo de comparación. No permite afirmar que la herramienta mejore el aprendizaje.
+- El código evaluado se envía al proveedor del modelo. La interfaz carga además Microsoft Clarity, que registra la navegación.
 
 ---
 
 ## Próximas funcionalidades (roadmap)
 
 - [ ] Exportar reporte PDF
-- [ ] Historial de análisis por sesión
+- [x] Historial de reportes guardados
 - [ ] Sugerencias automáticas de pruebas faltantes
 - [ ] Soporte para clases de prueba (`TestCase`)
+
+---
+
+## Licencia
+
+El repositorio no declara licencia.
