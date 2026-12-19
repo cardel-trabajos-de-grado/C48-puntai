@@ -12,6 +12,7 @@ Aplicación web local que detecta, ejecuta y analiza pruebas unitarias con un mo
 | Año | 2026 |
 | Repositorios del trabajo | [C48-puntai](https://github.com/cardel-trabajos-de-grado/C48-puntai): código de UnitEval y proyecto de ejemplo |
 | Repositorio original | [juancursed/puntai](https://github.com/juancursed/puntai) |
+| Versión en línea | https://cardel-trabajos-de-grado.github.io/C48-puntai-web/ |
 
 ---
 
